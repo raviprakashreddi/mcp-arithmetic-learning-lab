@@ -69,6 +69,23 @@
 				"focus": true,
 				"panel": "new"
 			}
+		},
+		{
+			"label": "Start Chat UI",
+			"type": "shell",
+			"command": "npm start",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/chat-ui"
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "new"
+			}
 		}
 	]
 }

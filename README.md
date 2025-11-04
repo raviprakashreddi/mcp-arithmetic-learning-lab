@@ -5,6 +5,12 @@ A complete end-to-end learning project demonstrating the Model Context Protocol 
 ## 🏗️ Architecture Overview
 
 ```
+                    ┌─────────────────┐
+                    │   Chat UI       │ ◄─── User Browser
+                    │ (WebSocket/HTTP)│      (Port 3002)
+                    └─────────┬───────┘
+                              │ WebSocket
+                              ▼
 ┌─────────────────┐    HTTP     ┌─────────────────┐    stdio    ┌─────────────────┐
 │                 │ ◄────────── │                 │ ◄────────── │                 │
 │ Arithmetic API  │             │  MCP Server     │             │  Test Client    │
@@ -12,6 +18,13 @@ A complete end-to-end learning project demonstrating the Model Context Protocol 
 │                 │  REST calls │                 │  MCP tools  │                 │
 └─────────────────┘             └─────────────────┘             └─────────────────┘
      Port 3001                    stdio transport               spawns MCP server
+                                       ▲
+                                       │ spawns & communicates
+                               ┌─────────────────┐
+                               │   Chat Server   │
+                               │ (Express + WS)  │
+                               └─────────────────┘
+                                    Port 3002
 ```
 
 ## 📁 Project Structure
@@ -27,9 +40,15 @@ mcp-arith-lab/
 ├── mcp-arith-server/       # MCP server wrapping API
 │   ├── package.json
 │   └── mcp-server.js       # MCP tools via stdio transport
-└── mcp-test-client/        # Test client for MCP server
+├── mcp-test-client/        # Test client for MCP server
+│   ├── package.json
+│   ├── client.js           # Original MCP SDK client
+│   └── working-client.js   # Simplified working client
+└── chat-ui/                # Web-based chat interface
     ├── package.json
-    └── client.js           # Spawns server, calls tools
+    ├── chat-server.js      # Express + WebSocket server
+    └── public/
+        └── index.html      # Chat UI frontend
 ```
 
 ## 🚀 Quick Start
@@ -73,7 +92,22 @@ Available endpoints:
   GET/POST /div   - Division (a / b)
 ```
 
-### 3. Test the Client (Terminal 2)
+### 3. Start the Chat UI (Terminal 2)
+
+```bash
+cd chat-ui
+npm start
+```
+
+Expected output:
+```
+💬 MCP Chat UI running at http://localhost:3002
+🔗 WebSocket server ready for connections
+```
+
+**Open your browser to http://localhost:3002** for the interactive chat interface!
+
+### 4. Test the Command Line Client (Terminal 3)
 
 ```bash  
 cd mcp-test-client
@@ -95,7 +129,26 @@ npm run start:mul
 # Expected: ✅ [mul] 6, 7 => 42
 ```
 
-## 🔧 API Testing
+## � Chat UI Usage
+
+The web-based chat interface provides a natural language way to interact with your MCP system:
+
+**Chat Examples:**
+- "add 15 and 25" → **15 + 25 = 40**
+- "subtract 8 from 20" → **20 − 8 = 12**  
+- "multiply 6 by 7" → **6 × 7 = 42**
+- "divide 100 by 4" → **100 ÷ 4 = 25**
+- "25 + 17" → **25 + 17 = 42**
+- "50 * 3" → **50 × 3 = 150**
+
+**Features:**
+- Real-time WebSocket communication
+- Natural language parsing
+- Visual calculation results
+- Connection status monitoring
+- Mobile-friendly responsive design
+
+## �🔧 API Testing
 
 Test the arithmetic API directly with curl:
 
