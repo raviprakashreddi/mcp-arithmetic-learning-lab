@@ -1,0 +1,74 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Arithmetic API",
+			"type": "shell",
+			"command": "npm start",
+			"args": [],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}/arithmetic-api"
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Test MCP Client - Add",
+			"type": "shell", 
+			"command": "npm",
+			"args": ["run", "start:add"],
+			"group": "test",
+			"options": {
+				"cwd": "${workspaceFolder}/mcp-test-client"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": true,
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Test MCP Client - Division", 
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "start:div"],
+			"group": "test",
+			"options": {
+				"cwd": "${workspaceFolder}/mcp-test-client"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always", 
+				"focus": true,
+				"panel": "new"
+			}
+		},
+		{
+			"label": "Test MCP Client - List Tools",
+			"type": "shell",
+			"command": "node",
+			"args": ["client.js"],
+			"group": "test", 
+			"options": {
+				"cwd": "${workspaceFolder}/mcp-test-client"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": true,
+				"panel": "new"
+			}
+		}
+	]
+}
