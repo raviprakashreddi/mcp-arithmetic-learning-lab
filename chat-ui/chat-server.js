@@ -3,6 +3,8 @@ import { WebSocketServer } from 'ws';
 import { spawn } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { GeminiService } from './gemini-service.js';
+import 'dotenv/config';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +115,23 @@ class MCPChatBridge {
 // Create MCP bridge instance
 const mcpBridge = new MCPChatBridge();
 
+// Initialize Gemini service (requires API key)
+let geminiService = null;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+
+if (GEMINI_API_KEY) {
+  try {
+    geminiService = new GeminiService(GEMINI_API_KEY, mcpBridge);
+    console.log('🧠 Gemini AI service initialized');
+  } catch (error) {
+    console.error('❌ Failed to initialize Gemini:', error.message);
+    console.log('💡 Set GEMINI_API_KEY environment variable to enable AI features');
+  }
+} else {
+  console.log('💡 No GEMINI_API_KEY found - running in basic mode');
+  console.log('   Set environment variable to enable AI-powered natural language processing');
+}
+
 // WebSocket connection handling
 wss.on('connection', async (ws) => {
   console.log('👤 New chat client connected');
@@ -135,10 +154,15 @@ wss.on('connection', async (ws) => {
   // Send welcome message with available operations
   try {
     const tools = await mcpBridge.listTools();
+    const welcomeMessage = geminiService ? 
+      'Welcome to MCP Arithmetic Chat! 🧠 AI-powered math assistant ready. Ask me anything about calculations in natural language!' :
+      'Welcome to MCP Arithmetic Chat! I can help you with calculations using pattern matching.';
+    
     ws.send(JSON.stringify({
       type: 'welcome',
-      message: 'Welcome to MCP Arithmetic Chat! I can help you with calculations.',
-      availableOperations: tools.map(tool => tool.name)
+      message: welcomeMessage,
+      availableOperations: tools.map(tool => tool.name),
+      aiEnabled: !!geminiService
     }));
   } catch (error) {
     console.error('Failed to get tools list:', error);
@@ -149,16 +173,31 @@ wss.on('connection', async (ws) => {
       const message = JSON.parse(data.toString());
       
       if (message.type === 'chat') {
-        const userMessage = message.text.toLowerCase().trim();
+        const userMessage = message.text.trim();
         console.log('📨 User message:', userMessage);
         
-        // Parse mathematical expressions from chat
-        const mathResult = await parseMathFromChat(userMessage, mcpBridge);
+        let result;
+        
+        if (geminiService) {
+          // Use Gemini AI for natural language processing
+          console.log('🧠 Processing with Gemini AI...');
+          const aiResult = await geminiService.processMessage(userMessage);
+          
+          result = {
+            message: aiResult.response,
+            calculation: aiResult.functionCalls?.length > 0 ? aiResult.functionCalls[0] : null,
+            aiProcessed: true
+          };
+        } else {
+          // Fallback to pattern matching
+          console.log('🔤 Processing with pattern matching...');
+          result = await parseMathFromChat(userMessage.toLowerCase(), mcpBridge);
+          result.aiProcessed = false;
+        }
         
         ws.send(JSON.stringify({
           type: 'response',
-          message: mathResult.message,
-          calculation: mathResult.calculation
+          ...result
         }));
       }
     } catch (error) {
